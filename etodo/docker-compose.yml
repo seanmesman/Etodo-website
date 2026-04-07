@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql
+    container_name: etodo-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: etodo
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./e-todo.sql:/docker-entrypoint-initdb.d/e-todo.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    depends_on:
+      db:
+        condition: service_healthy
+    build: ./backend
+    container_name: etodo-backend
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/src:/app/src
+    command: ["node", "src/index.js"]
+
+  frontend:
+    build: ./frontend
+    container_name: etodo-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8888
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:

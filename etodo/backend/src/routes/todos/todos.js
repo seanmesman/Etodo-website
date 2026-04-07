@@ -1,0 +1,12 @@
+import { connection, app } from '../../config/db.js';
+
+app.get("/user", (req, res) => {
+
+  const query = "SELECT * FROM todo";
+  connection.query(query, async (err, results) => {
+    if (err) {
+      return res.status(500).json({ error: "Server error" });
+    }
+    res.json(results);
+    });
+});
