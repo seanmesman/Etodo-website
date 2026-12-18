@@ -44,8 +44,6 @@ CREATE TABLE `users` (
 -- Déchargement des données de la table `users`
 --
 
-INSERT INTO `users` (`id`, `email`, `password`, `name`, `firstname`, `created_at`) VALUES
-(2, 'damien.caratero@epitech.eu', '12345', 'Caratero', 'Damien', '2025-11-13 00:00:00');
 
 -- --------------------------------------------------------
 

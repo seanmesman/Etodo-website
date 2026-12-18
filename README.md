@@ -10,6 +10,7 @@ A to-do list web app: users create an account, sign in with a JSON Web Token and
 
 - Sign-up with required-field and duplicate-email checks, passwords hashed with bcrypt
 - Sign-in that returns a JWT (HS256, 1 h expiry), stored by the front end and checked against a protected endpoint
+- Protected API routes (Bearer token): the signed-in user's profile (`GET /user`, never the password hash) and their tasks (`GET /todos`)
 - Task board with drag-and-drop between "To do" and "Done" columns (dnd-kit), plus a light/dark mode
 - MySQL schema for users and tasks (status, due date, foreign key with cascade delete), loaded automatically on first start
 - One-command setup with Docker Compose: MySQL with a healthcheck, the API, and the front end served as a static build
@@ -56,4 +57,4 @@ etodo/
 
 ## Status
 
-Epitech school project. Tasks on the board are kept in the browser for now: the `todo` table is ready in the database, but the task endpoints are not written yet.
+Epitech school project. Tasks on the board are kept in the browser for now: the API can list a user's tasks, but creating and updating them through the API is not written yet.
