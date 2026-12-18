@@ -1,64 +1,59 @@
-# E-todo — Application full-stack de gestion de tâches
+# E-todo
 
-Application web complète de gestion de tâches : inscription, connexion sécurisée et gestion de ses to-do (création, lecture, modification, suppression). Le tout est conteneurisé et se lance en une commande avec Docker.
+A to-do list web app: users create an account, sign in with a JSON Web Token and organise their tasks on a drag-and-drop board.
 
-## Stack technique
+![To-do board](docs/screenshot-board.png)
 
-| Partie | Technologies |
+![Login page](docs/screenshot-login.png)
+
+## Features
+
+- Sign-up with required-field and duplicate-email checks, passwords hashed with bcrypt
+- Sign-in that returns a JWT (HS256, 1 h expiry), stored by the front end and checked against a protected endpoint
+- Task board with drag-and-drop between "To do" and "Done" columns (dnd-kit), plus a light/dark mode
+- MySQL schema for users and tasks (status, due date, foreign key with cascade delete), loaded automatically on first start
+- One-command setup with Docker Compose: MySQL with a healthcheck, the API, and the front end served as a static build
+
+## Tech stack
+
+| Part | Technologies |
 |---|---|
-| Frontend | React 19, TypeScript, Vite |
-| Backend | Node.js, Express 5, API REST |
-| Base de données | MySQL (schéma initialisé automatiquement) |
-| Sécurité | Authentification JWT, mots de passe hachés avec bcrypt |
-| Infrastructure | Docker, Docker Compose (3 services : db, backend, frontend) |
+| Front end | React 19, TypeScript, Vite, React Router, dnd-kit |
+| Back end | Node.js, Express 5, mysql2, jsonwebtoken, bcryptjs |
+| Database | MySQL |
+| Infrastructure | Docker, Docker Compose |
 
-## Fonctionnalités
+## Run locally
 
-- Inscription et connexion avec jeton JWT
-- Routes protégées par un middleware d'authentification
-- CRUD complet sur les tâches de l'utilisateur connecté
-- Pages React : connexion, inscription, espace utilisateur
-- Base MySQL initialisée au démarrage à partir de `e-todo.sql`, avec healthcheck avant le lancement de l'API
+Requirements: Docker with Docker Compose.
 
-## Architecture
+```bash
+git clone https://github.com/seanmesman/Etodo-website.git
+cd Etodo-website/etodo
+cp .env.example .env      # then set SECRET to a long random string
+docker compose up --build
+```
+
+- Front end: http://localhost:5173
+- API: http://localhost:8888
+
+Without Docker, you need a MySQL server loaded with `etodo/e-todo.sql`, then:
+
+```bash
+cd etodo/backend && npm install && node src/index.js     # set MYSQL_HOST=127.0.0.1 in etodo/backend/.env
+cd etodo/frontend && npm install && npm run dev
+```
+
+## Project structure
 
 ```
 etodo/
-├── docker-compose.yml      # Orchestration db + backend + frontend
-├── e-todo.sql              # Schéma de la base
-├── backend/                # API Express
-│   └── src/
-│       ├── config/         # Connexion MySQL
-│       ├── middleware/     # Authentification JWT, 404
-│       └── routes/         # auth, user, todos
-└── frontend/               # Application React + TypeScript (Vite)
+├── docker-compose.yml   # db + backend + frontend
+├── e-todo.sql           # database schema
+├── backend/src/         # Express API: config, auth middleware, routes (auth, user, todos)
+└── frontend/src/        # React pages: login, register, user, to-do board
 ```
 
-## Lancer le projet
+## Status
 
-1. Créer un fichier `etodo/.env` :
-
-```env
-MYSQL_DATABASE=etodo
-MYSQL_HOST=db
-MYSQL_USER=root
-MYSQL_ROOT_PASSWORD=
-PORT=8888
-SECRET=une_cle_secrete
-```
-
-2. Construire et démarrer :
-
-```bash
-cd etodo
-docker compose build
-docker compose up
-```
-
-- Frontend : http://localhost:5173
-- API : http://localhost:8888
-
-## Auteur
-
-Sean Mesman — étudiant en 2e année à Epitech Toulouse (développement web, data et IA).
-Projet réalisé dans le cadre du Bachelor Epitech.
+Epitech school project. Tasks on the board are kept in the browser for now: the `todo` table is ready in the database, but the task endpoints are not written yet.
